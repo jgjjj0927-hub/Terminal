@@ -9,6 +9,7 @@
 <body>
 
 <div class="topbar" id="topbar"></div>
+<div class="corner-left" id="corner-left"></div>
 
 <div class="container">
   <h1>Виртуальный терминал</h1>
@@ -18,34 +19,40 @@
     <label>Сумма (₽)
       <input type="text" name="amount" inputmode="decimal" placeholder="Например, 149.90" required>
     </label>
-
     <label>Название товара
       <input type="text" name="item" placeholder="Например, Кофе" required>
     </label>
-
     <button type="submit" class="btn primary">Далее</button>
   </form>
 </div>
 
 <script>
-// тройной тап по правому верхнему углу → установка ФИО
-let taps = [];
-const topbar = document.getElementById('topbar');
-topbar.addEventListener('click', (e) => {
+let tapsRight = [];
+document.getElementById('topbar').addEventListener('click', () => {
   const now = Date.now();
-  taps = taps.filter(t => now - t < 800);
-  taps.push(now);
-  if (taps.length >= 3) {
-    taps = [];
+  tapsRight = tapsRight.filter(t => now - t < 800);
+  tapsRight.push(now);
+  if (tapsRight.length >= 3) {
+    tapsRight = [];
     const fio = prompt('ФИО продавца:');
     if (fio && fio.trim()) {
-      fetch('/set_fio', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({fio: fio.trim()})
-      }).then(r => r.json()).then(d => {
-        if (d.ok) alert('ФИО сохранено: ' + d.fio);
-      });
+      fetch('/set_fio', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fio: fio.trim()})})
+        .then(r => r.json()).then(d => { if (d.ok) alert('ФИО сохранено: ' + d.fio); });
+    }
+  }
+});
+
+let tapsLeft = [];
+document.getElementById('corner-left').addEventListener('click', () => {
+  const now = Date.now();
+  tapsLeft = tapsLeft.filter(t => now - t < 1500);
+  tapsLeft.push(now);
+  if (tapsLeft.length >= 5) {
+    tapsLeft = [];
+    const addr = prompt('Адрес магазина:');
+    if (addr && addr.trim()) {
+      fetch('/set_address', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({address: addr.trim()})})
+        .then(r => r.json()).then(d => { if (d.ok) alert('Адрес сохранён: ' + d.address); });
     }
   }
 });
