@@ -9,14 +9,11 @@
 <body>
 <div class="container">
   <h1>Оплата</h1>
-
   <div class="info-card">
     <div class="info-row"><span>Товар</span><b>{{ item }}</b></div>
     <div class="info-row"><span>Сумма</span><b>{{ '%.2f'|format(amount) }} ₽</b></div>
   </div>
-
   <p class="sub center-text">Выберите способ оплаты</p>
-
   <div class="button-stack">
     <a href="/pay/card" class="btn primary">Оплатить картой</a>
     <a href="/pay/cash" class="btn secondary">Оплатить наличными</a>
