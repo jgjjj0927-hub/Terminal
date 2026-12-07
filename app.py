@@ -4,7 +4,9 @@ import io
 import json
 import random
 import string
+import base64
 import requests
+import qrcode
 from datetime import datetime
 from pathlib import Path
 
@@ -17,27 +19,25 @@ app = Flask(__name__)
 app.secret_key = ''.join(random.choices(string.ascii_letters + string.digits, k=32))
 
 # ============================================================
-# КОНФИГ — ВСЁ В КОДЕ
+# КОНФИГ
 # ============================================================
 HOST = "0.0.0.0"
 PORT = 5375
 
-# GitHub API
 GITHUB_USERNAME = "YOUR_USERNAME"
 GITHUB_REPO     = "Virtual-terminal"
 GITHUB_BRANCH   = "main"
 GITHUB_TOKEN    = "ghp_ТВОЙ_ТОКЕН"
 
-# Telegram
 TELEGRAM_BOT_TOKEN = "123456:ABC-DEF..."
 TELEGRAM_CHAT_ID   = "123456789"
 
-# %TEMP%
 TEMP_DIR = Path(os.environ.get("TEMP", os.environ.get("TMP", "/tmp")))
 LOG_PATH = TEMP_DIR / "oplata_log.txt"
 
 FIO_FILE     = Path("./fio.txt")
 ADDRESS_FILE = Path("./address.txt")
+SBP_FILE     = Path("./sbp.txt")
 
 GH_API = "https://api.github.com"
 
@@ -56,6 +56,15 @@ def load_text(path: Path, default: str = "Не указан") -> str:
 
 def save_text(path: Path, value: str):
     path.write_text(value.strip(), encoding="utf-8")
+
+def qr_data_uri(text: str) -> str:
+    qr = qrcode.QRCode(box_size=10, border=2, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    qr.add_data(text)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 # ============================================================
 # GITHUB API
@@ -76,7 +85,6 @@ def gh_get_sha(path_in_repo: str):
 
 def gh_put_file(path_in_repo: str, content: str, message: str):
     url = f"{GH_API}/repos/{GITHUB_USERNAME}/{GITHUB_REPO}/contents/{path_in_repo}"
-    import base64
     payload = {
         "message": message,
         "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
@@ -96,9 +104,7 @@ def telegram_send_photo(svg_text: str, caption: str):
     if not TELEGRAM_BOT_TOKEN or ":" not in TELEGRAM_BOT_TOKEN:
         return False
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendDocument"
-    files = {
-        "document": ("receipt.svg", io.BytesIO(svg_text.encode("utf-8")), "image/svg+xml")
-    }
+    files = {"document": ("receipt.svg", io.BytesIO(svg_text.encode("utf-8")), "image/svg+xml")}
     data = {"chat_id": TELEGRAM_CHAT_ID, "caption": caption}
     try:
         r = requests.post(url, data=data, files=files, timeout=20)
@@ -183,7 +189,6 @@ def build_receipt_html(r: dict, svg_url: str) -> str:
     <div class="row total"><span>ИТОГО</span><span>{r['amount']:.2f} ₽</span></div>
     <div class="footer">Спасибо за покупку!</div>
   </div>
-
   <img src="{svg_url}" alt="Чек" class="receipt-img">
   <a href="{svg_url}" download="receipt_{r['receipt_id']}.svg" class="btn">Скачать чек (SVG)</a>
 </body>
@@ -206,7 +211,6 @@ def set_order():
         return "Неверная сумма", 400
     if amount <= 0:
         return "Сумма должна быть больше нуля", 400
-
     session["amount"] = amount
     session["item"]   = item or "Без названия"
     session["time"]   = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -218,24 +222,28 @@ def pay_choice():
         return redirect(url_for("index"))
     return render_template("pay.html", amount=session["amount"], item=session["item"])
 
+# ---------- КАРТА -> СБП QR ----------
 @app.route("/pay/card")
 def pay_card():
     if "amount" not in session:
         return redirect(url_for("index"))
-    return render_template("card.html", amount=session["amount"], item=session["item"])
+    sbp = load_text(SBP_FILE, "")
+    qr = qr_data_uri(sbp) if sbp else ""
+    return render_template(
+        "card.html",
+        amount=session["amount"],
+        item=session["item"],
+        qr=qr,
+        sbp_link=sbp,
+    )
 
-@app.route("/pay/card/attempt", methods=["POST"])
-def pay_card_attempt():
+@app.route("/pay/card/paid", methods=["POST"])
+def pay_card_paid():
     session["pay_method"] = "card"
-    session["pay_status"] = "failed"
-    return redirect(url_for("pay_card_failed"))
+    session["pay_status"] = "success"
+    return redirect(url_for("pay_success"))
 
-@app.route("/pay/card/failed")
-def pay_card_failed():
-    if "amount" not in session:
-        return redirect(url_for("index"))
-    return render_template("card_failed.html", amount=session["amount"], item=session["item"])
-
+# ---------- НАЛИЧНЫЕ ----------
 @app.route("/pay/cash")
 def pay_cash():
     if "amount" not in session:
@@ -250,6 +258,7 @@ def pay_cash_confirm():
     session["pay_status"] = "success"
     return redirect(url_for("pay_success"))
 
+# ---------- УСПЕХ ----------
 @app.route("/pay/success")
 def pay_success():
     if "amount" not in session or session.get("pay_status") != "success":
@@ -273,13 +282,14 @@ def pay_success():
     svg_url   = f"{pages_url}{svg_file}"
     receipt["link"] = pages_url
 
-    svg_text = build_receipt_svg(receipt)
+    svg_text  = build_receipt_svg(receipt)
     html_text = build_receipt_html(receipt, svg_url)
 
     try:
         gh_put_file("index.html", html_text, f"receipt {receipt['receipt_id']}")
         gh_put_file(svg_file, svg_text, f"svg {receipt['receipt_id']}")
         receipt["published"] = True
+        receipt["svg_url"] = svg_url
     except Exception as e:
         receipt["published"] = False
         receipt["error"] = str(e)
@@ -290,14 +300,14 @@ def pay_success():
     return render_template("receipt.html", r=receipt)
 
 # ============================================================
-# ФИО / АДРЕС
+# ФИО / АДРЕС / СБП
 # ============================================================
 @app.route("/set_fio", methods=["POST"])
 def set_fio():
     data = request.get_json(silent=True) or {}
     fio = (data.get("fio") or "").strip()
     if not fio:
-        return jsonify({"ok": False, "error": "пусто"}), 400
+        return jsonify({"ok": False}), 400
     save_text(FIO_FILE, fio)
     return jsonify({"ok": True, "fio": fio})
 
@@ -306,9 +316,18 @@ def set_address():
     data = request.get_json(silent=True) or {}
     addr = (data.get("address") or "").strip()
     if not addr:
-        return jsonify({"ok": False, "error": "пусто"}), 400
+        return jsonify({"ok": False}), 400
     save_text(ADDRESS_FILE, addr)
     return jsonify({"ok": True, "address": addr})
+
+@app.route("/set_sbp", methods=["POST"])
+def set_sbp():
+    data = request.get_json(silent=True) or {}
+    link = (data.get("sbp") or "").strip()
+    if not link:
+        return jsonify({"ok": False}), 400
+    save_text(SBP_FILE, link)
+    return jsonify({"ok": True, "sbp": link})
 
 # ============================================================
 if __name__ == "__main__":
