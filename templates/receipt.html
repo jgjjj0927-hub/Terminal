@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек № {{ r.receipt_id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <h1 class="center-text">Чек</h1>
+
+  <div class="receipt">
+    <div class="receipt-head">
+      <div>№ {{ r.receipt_id }}</div>
+      <div class="small">{{ r.paid_at }}</div>
+    </div>
+
+    <div class="row"><span>Товар</span><span>{{ r.item }}</span></div>
+    <div class="row"><span>Сумма</span><span>{{ '%.2f'|format(r.amount) }} ₽</span></div>
+    <div class="row"><span>Способ</span><span>{{ 'Наличные' if r.method == 'cash' else 'Карта' }}</span></div>
+    <div class="row"><span>Заказ создан</span><span>{{ r.order_time }}</span></div>
+    <div class="row"><span>Оплата</span><span>{{ r.paid_at }}</span></div>
+    <div class="row"><span>Продавец</span><span>{{ r.fio }}</span></div>
+
+    <div class="row total"><span>ИТОГО</span><span>{{ '%.2f'|format(r.amount) }} ₽</span></div>
+  </div>
+
+  <div class="link-box">
+    <div class="small">Ссылка на чек:</div>
+    <a href="{{ r.link }}" target="_blank" class="link">{{ r.link }}</a>
+  </div>
+
+  <a href="/" class="btn ghost full">Новый заказ</a>
+</div>
+</body>
+</html>
