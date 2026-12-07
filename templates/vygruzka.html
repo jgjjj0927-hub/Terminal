@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выгрузка за 24 часа</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <h1>Выгрузка за 24 часа</h1>
+  <p class="sub">С момента нажатия «Начать смену»</p>
+
+  <div class="info-card">
+    <div class="info-row"><span>Всего продаж</span><b>{{ count }}</b></div>
+    <div class="info-row"><span>Общая сумма</span><b>{{ '%.2f'|format(total) }} ₽</b></div>
+  </div>
+
+  {% if sales %}
+    {% for s in sales %}
+      <div class="receipt" style="margin-bottom:14px;">
+        <div class="receipt-head">
+          <div>№ {{ s.receipt_id }}</div>
+          <div class="small">{{ s.paid_at }}</div>
+        </div>
+        <div class="row"><span>Товар</span><span>{{ s.item }}</span></div>
+        <div class="row"><span>Сумма</span><span>{{ '%.2f'|format(s.amount) }} ₽</span></div>
+        <div class="row"><span>Способ</span><span>{{ 'Наличные' if s.method == 'cash' else 'Карта' }}</span></div>
+        <div class="row"><span>Продавец</span><span>{{ s.fio }}</span></div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-box">За последние 24 часа продаж нет.</div>
+  {% endif %}
+
+  <a href="/" class="btn ghost full">Назад</a>
+</div>
+</body>
+</html>
