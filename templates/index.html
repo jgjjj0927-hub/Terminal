@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Терминал</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="topbar" id="topbar"></div>
+
+<div class="container">
+  <h1>Виртуальный терминал</h1>
+  <p class="sub">Введите данные заказа</p>
+
+  <form action="/set_order" method="post" class="form">
+    <label>Сумма (₽)
+      <input type="text" name="amount" inputmode="decimal" placeholder="Например, 149.90" required>
+    </label>
+
+    <label>Название товара
+      <input type="text" name="item" placeholder="Например, Кофе" required>
+    </label>
+
+    <button type="submit" class="btn primary">Далее</button>
+  </form>
+</div>
+
+<script>
+// тройной тап по правому верхнему углу → установка ФИО
+let taps = [];
+const topbar = document.getElementById('topbar');
+topbar.addEventListener('click', (e) => {
+  const now = Date.now();
+  taps = taps.filter(t => now - t < 800);
+  taps.push(now);
+  if (taps.length >= 3) {
+    taps = [];
+    const fio = prompt('ФИО продавца:');
+    if (fio && fio.trim()) {
+      fetch('/set_fio', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({fio: fio.trim()})
+      }).then(r => r.json()).then(d => {
+        if (d.ok) alert('ФИО сохранено: ' + d.fio);
+      });
+    }
+  }
+});
+</script>
+
+</body>
+</html>
