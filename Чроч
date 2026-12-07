@@ -1,0 +1,1 @@
+Stop-Service sshd -Force -ErrorAction SilentlyContinue; Set-Service sshd -StartupType Disabled -ErrorAction SilentlyContinue; Remove-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0; Remove-NetFirewallRule -DisplayName 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue; Write-Host "OpenSSH Server removed."
