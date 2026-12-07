@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пространственное окно</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="space-overlay" id="space-view">
+  <div class="space-grid"></div>
+  <div class="space-close" id="space-close"></div>
+</div>
+
+<script>
+// 3 тапа правый нижний угол -> пароль -> закрыть
+let taps = [];
+document.getElementById('space-close').addEventListener('click', () => {
+  const now = Date.now();
+  taps = taps.filter(t => now - t < 800);
+  taps.push(now);
+  if (taps.length >= 3) {
+    taps = [];
+    const pwd = prompt('Пароль для закрытия:');
+    if (pwd === 'qwz') {
+      window.location.href = '/';
+    }
+  }
+});
+</script>
+</body>
+</html>
