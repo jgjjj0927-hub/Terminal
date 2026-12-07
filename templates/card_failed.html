@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оплата не прошла</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container center">
+  <div class="status-icon fail">!</div>
+  <h1>Оплата не прошла</h1>
+  <p class="sub">Попробуйте другой способ оплаты</p>
+
+  <div class="button-stack">
+    <a href="/pay/card" class="btn primary">Повторить картой</a>
+    <a href="/pay/cash" class="btn secondary">Оплатить наличными</a>
+    <a href="/" class="btn ghost">Отменить</a>
+  </div>
+</div>
+</body>
+</html>
