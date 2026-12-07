@@ -11,7 +11,6 @@
   <h1>Оплатить наличными?</h1>
   <p class="sub">Сумма к оплате</p>
   <div class="big-amount">{{ '%.2f'|format(amount) }} ₽</div>
-
   <div class="button-row">
     <a href="/pay" class="btn secondary">Нет</a>
     <form action="/pay/cash/confirm" method="post" style="display:inline;flex:1">
