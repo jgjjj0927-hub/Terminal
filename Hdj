@@ -1,1 +1,1 @@
-Invoke-RestMethod -Uri "https://api.github.com/user" -Headers @{Authorization="Bearer ТВОЙ_ТОКЕН"} | Select-Object login
+Invoke-RestMethod -Uri "https://api.github.com/user" -Headers @{Authorization="Bearer ghp_ CZ4qfaaoFjYBkw1kfqJ AslFHrxr26W1XnB9F"} | Select-Object login
