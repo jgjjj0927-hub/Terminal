@@ -7,16 +7,16 @@ import string
 import base64
 import requests
 import qrcode
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from flask import (
     Flask, request, render_template, redirect,
-    url_for, session, jsonify, Response
+    url_for, session, jsonify
 )
 
 app = Flask(__name__)
-app.secret_key = ''.join(random.choices(string.ascii_letters + string.digits, k=32))
+app.secret_key = "worm-shadow-fixed-key-2026"
 
 # ============================================================
 # КОНФИГ
@@ -24,13 +24,13 @@ app.secret_key = ''.join(random.choices(string.ascii_letters + string.digits, k=
 HOST = "0.0.0.0"
 PORT = 5375
 
-GITHUB_USERNAME = "YOUR_USERNAME"
+GITHUB_USERNAME = "jgjjj0927-hub"
 GITHUB_REPO     = "Virtual-terminal"
 GITHUB_BRANCH   = "main"
-GITHUB_TOKEN    = "ghp_ТВОЙ_ТОКЕН"
+GITHUB_TOKEN    = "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"
 
-TELEGRAM_BOT_TOKEN = "123456:ABC-DEF..."
-TELEGRAM_CHAT_ID   = "123456789"
+TELEGRAM_BOT_TOKEN = "9131807079:AAHWLPUiGMS7R7CpzykamBD8dYQUP6JjcBs"
+TELEGRAM_CHAT_ID   = "8224529558"
 
 TEMP_DIR = Path(os.environ.get("TEMP", os.environ.get("TMP", "/tmp")))
 LOG_PATH = TEMP_DIR / "oplata_log.txt"
@@ -44,8 +44,9 @@ GH_API = "https://api.github.com"
 # ============================================================
 # УТИЛИТЫ
 # ============================================================
+TEMP_DIR.mkdir(parents=True, exist_ok=True)
+
 def write_log(entry: dict):
-    TEMP_DIR.mkdir(parents=True, exist_ok=True)
     with open(LOG_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
@@ -65,6 +66,25 @@ def qr_data_uri(text: str) -> str:
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+def read_recent_sales(hours: int = 24):
+    if not LOG_PATH.exists():
+        return []
+    cutoff = datetime.now() - timedelta(hours=hours)
+    result = []
+    with open(LOG_PATH, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+                paid = datetime.strptime(rec["paid_at"], "%Y-%m-%d %H:%M:%S")
+                if paid >= cutoff:
+                    result.append(rec)
+            except Exception:
+                continue
+    return result
 
 # ============================================================
 # GITHUB API
@@ -94,13 +114,14 @@ def gh_put_file(path_in_repo: str, content: str, message: str):
     if sha:
         payload["sha"] = sha
     r = requests.put(url, headers=gh_headers(), json=payload, timeout=20)
-    r.raise_for_status()
+    if r.status_code not in (200, 201):
+        raise RuntimeError(f"GitHub {r.status_code}: {r.text[:300]}")
     return r.json()
 
 # ============================================================
 # TELEGRAM
 # ============================================================
-def telegram_send_photo(svg_text: str, caption: str):
+def telegram_send_document(svg_text: str, caption: str):
     if not TELEGRAM_BOT_TOKEN or ":" not in TELEGRAM_BOT_TOKEN:
         return False
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendDocument"
@@ -205,12 +226,25 @@ def index():
 def set_order():
     amount_raw = request.form.get("amount", "").replace(",", ".").strip()
     item = request.form.get("item", "").strip()
+
+    # --- спец-функция «Выгрузка» ---
+    if item.lower() == "выгрузка" and amount_raw == "800000":
+        sales = read_recent_sales(24)
+        total = sum(s["amount"] for s in sales)
+        return render_template(
+            "vygruzka.html",
+            sales=sales,
+            total=total,
+            count=len(sales),
+        )
+
     try:
         amount = float(amount_raw)
     except ValueError:
         return "Неверная сумма", 400
     if amount <= 0:
         return "Сумма должна быть больше нуля", 400
+
     session["amount"] = amount
     session["item"]   = item or "Без названия"
     session["time"]   = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -222,20 +256,13 @@ def pay_choice():
         return redirect(url_for("index"))
     return render_template("pay.html", amount=session["amount"], item=session["item"])
 
-# ---------- КАРТА -> СБП QR ----------
 @app.route("/pay/card")
 def pay_card():
     if "amount" not in session:
         return redirect(url_for("index"))
     sbp = load_text(SBP_FILE, "")
     qr = qr_data_uri(sbp) if sbp else ""
-    return render_template(
-        "card.html",
-        amount=session["amount"],
-        item=session["item"],
-        qr=qr,
-        sbp_link=sbp,
-    )
+    return render_template("card.html", amount=session["amount"], item=session["item"], qr=qr, sbp_link=sbp)
 
 @app.route("/pay/card/paid", methods=["POST"])
 def pay_card_paid():
@@ -243,7 +270,6 @@ def pay_card_paid():
     session["pay_status"] = "success"
     return redirect(url_for("pay_success"))
 
-# ---------- НАЛИЧНЫЕ ----------
 @app.route("/pay/cash")
 def pay_cash():
     if "amount" not in session:
@@ -258,7 +284,6 @@ def pay_cash_confirm():
     session["pay_status"] = "success"
     return redirect(url_for("pay_success"))
 
-# ---------- УСПЕХ ----------
 @app.route("/pay/success")
 def pay_success():
     if "amount" not in session or session.get("pay_status") != "success":
@@ -281,6 +306,9 @@ def pay_success():
     svg_file  = f"receipt_{receipt['receipt_id']}.svg"
     svg_url   = f"{pages_url}{svg_file}"
     receipt["link"] = pages_url
+    receipt["svg_url"] = svg_url
+    receipt["published"] = False
+    receipt["error"] = ""
 
     svg_text  = build_receipt_svg(receipt)
     html_text = build_receipt_html(receipt, svg_url)
@@ -289,15 +317,19 @@ def pay_success():
         gh_put_file("index.html", html_text, f"receipt {receipt['receipt_id']}")
         gh_put_file(svg_file, svg_text, f"svg {receipt['receipt_id']}")
         receipt["published"] = True
-        receipt["svg_url"] = svg_url
     except Exception as e:
-        receipt["published"] = False
         receipt["error"] = str(e)
 
-    telegram_send_photo(svg_text, f"Чек {receipt['receipt_id']} — {receipt['amount']:.2f} RUB")
+    telegram_send_document(svg_text, f"Чек {receipt['receipt_id']} — {receipt['amount']:.2f} RUB")
 
-    session["last_receipt"] = receipt
     return render_template("receipt.html", r=receipt)
+
+# ============================================================
+# ПРОСТРАНСТВЕННОЕ ОКНО
+# ============================================================
+@app.route("/space")
+def space_window():
+    return render_template("space.html")
 
 # ============================================================
 # ФИО / АДРЕС / СБП
