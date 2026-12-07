@@ -7,19 +7,25 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<div class="container">
+<div class="container center">
   <h1>Оплата картой</h1>
+  <p class="sub">Отсканируйте QR-код в приложении банка</p>
 
-  <div class="card-screen">
-    <div class="card-shape"></div>
-    <p class="card-hint">Приложите карту к терминалу</p>
-    <p class="card-amount">{{ '%.2f'|format(amount) }} ₽</p>
-    <div class="pulse"></div>
-  </div>
+  {% if qr %}
+    <div class="qr-wrap">
+      <img src="{{ qr }}" alt="QR СБП" class="qr-img">
+    </div>
+    <div class="qr-amount">{{ '%.2f'|format(amount) }} ₽</div>
+  {% else %}
+    <div class="empty-box">
+      QR не настроен. 7 раз нажмите в правый верхний угол главной страницы и введите ссылку СБП.
+    </div>
+  {% endif %}
 
-  <form action="/pay/card/attempt" method="post">
-    <button type="submit" class="btn primary">Приложить карту</button>
+  <form action="/pay/card/paid" method="post" class="mt-20">
+    <button type="submit" class="btn primary">Я оплатил</button>
   </form>
+  <a href="/pay" class="btn ghost mt-10">Назад</a>
 </div>
 </body>
 </html>
