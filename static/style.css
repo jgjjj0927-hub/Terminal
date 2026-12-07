@@ -1,0 +1,274 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #0f1216;
+  color: #e8ecf1;
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 48px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.container {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+.container.center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  font-size: 22px;
+  margin: 0 0 8px;
+  letter-spacing: 0.3px;
+}
+
+.sub {
+  color: #8a94a3;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #b5bfcc;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 14px 16px;
+  background: #171c22;
+  border: 1px solid #262e38;
+  border-radius: 12px;
+  color: #e8ecf1;
+  font-size: 16px;
+  outline: none;
+  transition: border 0.15s;
+}
+
+input[type="text"]:focus {
+  border-color: #4a8cff;
+}
+
+.btn {
+  display: inline-block;
+  text-align: center;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s;
+  width: 100%;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn.primary {
+  background: #4a8cff;
+  color: #fff;
+}
+
+.btn.secondary {
+  background: #262e38;
+  color: #e8ecf1;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #8a94a3;
+  border: 1px solid #262e38;
+}
+
+.btn.full { margin-top: 16px; }
+
+.button-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.button-row .btn { width: 100%; }
+
+.info-box {
+  background: #171c22;
+  border: 1px solid #262e38;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+  color: #b5bfcc;
+}
+
+.info-row b { color: #e8ecf1; }
+
+.card-screen {
+  background: #171c22;
+  border: 1px solid #262e38;
+  border-radius: 16px;
+  padding: 40px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.card-shape {
+  width: 80px;
+  height: 52px;
+  background: linear-gradient(135deg, #4a8cff, #2a5cbf);
+  border-radius: 8px;
+  margin: 0 auto 20px;
+  position: relative;
+}
+
+.card-shape::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  width: 16px;
+  height: 12px;
+  background: #ffd257;
+  border-radius: 3px;
+}
+
+.card-hint {
+  color: #8a94a3;
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.card-amount {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 2px solid #4a8cff;
+  opacity: 0.15;
+  animation: pulse 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%   { opacity: 0.05; transform: scale(0.98); }
+  50%  { opacity: 0.25; transform: scale(1); }
+  100% { opacity: 0.05; transform: scale(0.98); }
+}
+
+.status-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 20px 0 16px;
+}
+
+.status-icon.fail {
+  background: #3a1e22;
+  color: #ff5b6e;
+  border: 2px solid #ff5b6e;
+}
+
+.big-amount {
+  font-size: 40px;
+  font-weight: 700;
+  margin: 20px 0;
+}
+
+.center-text { text-align: center; }
+
+.receipt {
+  background: #fff;
+  color: #1a1a1a;
+  border-radius: 12px;
+  padding: 22px 18px;
+  font-family: "Courier New", monospace;
+  margin-bottom: 20px;
+}
+
+.receipt-head {
+  text-align: center;
+  border-bottom: 1px dashed #bbb;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.receipt .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px dashed #ddd;
+}
+
+.receipt .row.total {
+  border-top: 2px solid #1a1a1a;
+  border-bottom: none;
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.small { font-size: 11px; color: #666; }
+
+.link-box {
+  background: #171c22;
+  border: 1px solid #262e38;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+
+.link {
+  color: #4a8cff;
+  font-size: 13px;
+  text-decoration: none;
+}
