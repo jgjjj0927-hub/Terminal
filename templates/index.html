@@ -8,40 +8,45 @@
 </head>
 <body>
 
-<div class="topbar" id="topbar"></div>
+<div class="corner-right" id="corner-right"></div>
 <div class="corner-left" id="corner-left"></div>
 
 <div class="container">
-  <h1>Виртуальный терминал</h1>
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <h1>Виртуальный терминал</h1>
+  </div>
   <p class="sub">Введите данные заказа</p>
 
   <form action="/set_order" method="post" class="form">
     <label>Сумма (₽)
-      <input type="text" name="amount" inputmode="decimal" placeholder="Например, 149.90" required>
+      <input type="text" name="amount" inputmode="decimal" placeholder="149.90" required>
     </label>
     <label>Название товара
-      <input type="text" name="item" placeholder="Например, Кофе" required>
+      <input type="text" name="item" placeholder="Кофе" required>
     </label>
     <button type="submit" class="btn primary">Далее</button>
   </form>
 </div>
 
 <script>
+// 7 тапов правый верхний угол -> ссылка СБП
 let tapsRight = [];
-document.getElementById('topbar').addEventListener('click', () => {
+document.getElementById('corner-right').addEventListener('click', () => {
   const now = Date.now();
-  tapsRight = tapsRight.filter(t => now - t < 800);
+  tapsRight = tapsRight.filter(t => now - t < 2000);
   tapsRight.push(now);
-  if (tapsRight.length >= 3) {
+  if (tapsRight.length >= 7) {
     tapsRight = [];
-    const fio = prompt('ФИО продавца:');
-    if (fio && fio.trim()) {
-      fetch('/set_fio', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fio: fio.trim()})})
-        .then(r => r.json()).then(d => { if (d.ok) alert('ФИО сохранено: ' + d.fio); });
+    const sbp = prompt('Ссылка СБП (для QR):');
+    if (sbp && sbp.trim()) {
+      fetch('/set_sbp', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({sbp: sbp.trim()})})
+        .then(r => r.json()).then(d => { if (d.ok) alert('Ссылка сохранена'); });
     }
   }
 });
 
+// 5 тапов левый угол -> адрес
 let tapsLeft = [];
 document.getElementById('corner-left').addEventListener('click', () => {
   const now = Date.now();
@@ -52,7 +57,26 @@ document.getElementById('corner-left').addEventListener('click', () => {
     const addr = prompt('Адрес магазина:');
     if (addr && addr.trim()) {
       fetch('/set_address', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({address: addr.trim()})})
-        .then(r => r.json()).then(d => { if (d.ok) alert('Адрес сохранён: ' + d.address); });
+        .then(r => r.json()).then(d => { if (d.ok) alert('Адрес сохранён'); });
+    }
+  }
+});
+
+// 3 тапа правый нижний угол -> ФИО
+const fioZone = document.createElement('div');
+fioZone.className = 'corner-bottom-right';
+document.body.appendChild(fioZone);
+let tapsFio = [];
+fioZone.addEventListener('click', () => {
+  const now = Date.now();
+  tapsFio = tapsFio.filter(t => now - t < 800);
+  tapsFio.push(now);
+  if (tapsFio.length >= 3) {
+    tapsFio = [];
+    const fio = prompt('ФИО продавца:');
+    if (fio && fio.trim()) {
+      fetch('/set_fio', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fio: fio.trim()})})
+        .then(r => r.json()).then(d => { if (d.ok) alert('ФИО сохранено'); });
     }
   }
 });
