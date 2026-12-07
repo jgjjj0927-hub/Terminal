@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оплата наличными</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container center">
+  <h1>Оплатить наличными?</h1>
+  <p class="sub">Сумма к оплате</p>
+  <div class="big-amount">{{ '%.2f'|format(amount) }} ₽</div>
+
+  <div class="button-row">
+    <a href="/pay" class="btn secondary">Нет</a>
+    <form action="/pay/cash/confirm" method="post" style="display:inline">
+      <button type="submit" class="btn primary">Да</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
