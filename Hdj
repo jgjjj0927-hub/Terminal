@@ -1,2 +1,1 @@
-curl -H "Authorization: Bearer ghp _uI5GBOA4e9g1kBuVp jjzt3FmdzMRm50XLIIS" curl -H" https://api.github.com/user
-ghp _uI5GBOA4e9g1kBuVp jjzt3FmdzMRm50XLIIS 
+Invoke-RestMethod -Uri "https://api.github.com/user" -Headers @{Authorization="Bearer ТВОЙ_ТОКЕН"} | Select-Object login
