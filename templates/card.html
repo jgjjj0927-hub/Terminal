@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оплата картой</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <h1>Оплата картой</h1>
+
+  <div class="card-screen">
+    <div class="card-icon">💳</div>
+    <p class="card-hint">Приложите карту к терминалу</p>
+    <p class="card-amount">{{ '%.2f'|format(amount) }} ₽</p>
+    <div class="pulse"></div>
+  </div>
+
+  <form action="/pay/card/attempt" method="post">
+    <button type="submit" class="btn primary">Приложить карту</button>
+  </form>
+</div>
+</body>
+</html>
