@@ -10,6 +10,7 @@
 
 <div class="corner-right" id="corner-right"></div>
 <div class="corner-left" id="corner-left"></div>
+<div class="corner-bottom-right" id="corner-bottom-right"></div>
 
 <div class="container">
   <div class="brand">
@@ -27,6 +28,17 @@
     </label>
     <button type="submit" class="btn primary">Далее</button>
   </form>
+</div>
+
+<!-- модалка пространственного окна -->
+<div class="modal-overlay" id="space-modal">
+  <div class="modal-box">
+    <h2>Открыть пространственное окно?</h2>
+    <div class="modal-buttons">
+      <button class="btn secondary" id="space-no">Нет</button>
+      <button class="btn primary" id="space-yes">Да</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -62,23 +74,26 @@ document.getElementById('corner-left').addEventListener('click', () => {
   }
 });
 
-// 3 тапа правый нижний угол -> ФИО
-const fioZone = document.createElement('div');
-fioZone.className = 'corner-bottom-right';
-document.body.appendChild(fioZone);
-let tapsFio = [];
-fioZone.addEventListener('click', () => {
+// 3 тапа правый нижний угол -> пространственное окно
+let tapsSpace = [];
+const modal = document.getElementById('space-modal');
+document.getElementById('corner-bottom-right').addEventListener('click', () => {
   const now = Date.now();
-  tapsFio = tapsFio.filter(t => now - t < 800);
-  tapsFio.push(now);
-  if (tapsFio.length >= 3) {
-    tapsFio = [];
-    const fio = prompt('ФИО продавца:');
-    if (fio && fio.trim()) {
-      fetch('/set_fio', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fio: fio.trim()})})
-        .then(r => r.json()).then(d => { if (d.ok) alert('ФИО сохранено'); });
-    }
+  tapsSpace = tapsSpace.filter(t => now - t < 800);
+  tapsSpace.push(now);
+  if (tapsSpace.length >= 3) {
+    tapsSpace = [];
+    modal.classList.add('active');
   }
+});
+
+document.getElementById('space-no').addEventListener('click', () => {
+  modal.classList.remove('active');
+});
+
+document.getElementById('space-yes').addEventListener('click', () => {
+  modal.classList.remove('active');
+  window.location.href = '/space';
 });
 </script>
 
