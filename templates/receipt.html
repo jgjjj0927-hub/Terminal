@@ -15,21 +15,22 @@
       <div>№ {{ r.receipt_id }}</div>
       <div class="small">{{ r.paid_at }}</div>
     </div>
-
     <div class="row"><span>Товар</span><span>{{ r.item }}</span></div>
     <div class="row"><span>Сумма</span><span>{{ '%.2f'|format(r.amount) }} ₽</span></div>
     <div class="row"><span>Способ</span><span>{{ 'Наличные' if r.method == 'cash' else 'Карта' }}</span></div>
     <div class="row"><span>Заказ создан</span><span>{{ r.order_time }}</span></div>
     <div class="row"><span>Оплата</span><span>{{ r.paid_at }}</span></div>
     <div class="row"><span>Продавец</span><span>{{ r.fio }}</span></div>
-
+    <div class="row"><span>Адрес магазина</span><span>{{ r.address }}</span></div>
     <div class="row total"><span>ИТОГО</span><span>{{ '%.2f'|format(r.amount) }} ₽</span></div>
   </div>
 
-  <div class="link-box">
-    <div class="small">Ссылка на чек:</div>
-    <a href="{{ r.link }}" target="_blank" class="link">{{ r.link }}</a>
-  </div>
+  {% if r.published %}
+    <img src="{{ r.svg_url }}" alt="Фото чека" class="receipt-img">
+    <a href="{{ r.svg_url }}" download="receipt_{{ r.receipt_id }}.svg" class="btn primary full">Скачать чек (SVG)</a>
+  {% else %}
+    <div class="empty-box">Публикация не удалась: {{ r.error }}</div>
+  {% endif %}
 
   <a href="/" class="btn ghost full">Новый заказ</a>
 </div>
