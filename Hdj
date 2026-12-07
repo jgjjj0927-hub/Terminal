@@ -1,0 +1,1 @@
+curl -H "Authorization: Bearer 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 curl -H" https://api.github.com/user
